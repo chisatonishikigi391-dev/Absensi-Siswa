@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Absensi SMKN 2 KLATEN</title>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Product+Sans:wght@400;700&display=swap');
+        
+        :root { 
+            --bg-page: #f1f3f6; 
+            --card-bg: #ffffff; 
+            --text-main: #000000; 
+            --aksen-bg: #2d3436; 
+            --aksen-text: #ffffff;
+            --list-item-bg: #2d3436; 
+            --list-item-text: #ffffff;
+            --bingkai-foto: #ffffff; 
+            --bingkai-text: #000000; 
+            --border-color: rgba(0,0,0,0.08);
+            --line-under-name: rgba(255,255,255,0.3);
+        }
+        
+        [data-theme="dark"] { 
+            --bg-page: #121212; 
+            --card-bg: #1e1e1e; 
+            --text-main: #ffffff; 
+            --aksen-bg: #ffffff; 
+            --aksen-text: #000000;
+            --list-item-bg: #ffffff; 
+            --list-item-text: #000000;
+            --bingkai-foto: #2d3436; 
+            --bingkai-text: #ffffff; 
+            --border-color: rgba(255,255,255,0.1);
+            --line-under-name: rgba(0,0,0,0.15);
+        }
+        
+        body { font-family: 'Product Sans', sans-serif; background: var(--bg-page); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 15px; transition: 0.3s; }
+        .main-card { background: var(--card-bg); width: 100%; max-width: 1050px; display: flex; border-radius: 18px; color: var(--text-main); position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden; height: 85vh; min-height: 720px; }
+        .theme-toggle { position: absolute; top: 15px; right: 15px; padding: 10px 20px; border-radius: 50px; cursor: pointer; border: none; font-size: 11px; font-weight: 700; z-index: 1000; background: var(--aksen-bg); color: var(--aksen-text); }
+        .left-panel { flex: 1; padding: 30px; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; }
+        .right-panel { flex: 1; padding: 30px; background: rgba(0,0,0,0.02); display: flex; flex-direction: column; }
+        .school-name { margin: 0; font-weight: 700; font-size: 24px; color: var(--text-main); line-height: 1; }
+        .header-title { margin: 5px 0 5px 0; font-weight: 700; font-size: 16px; text-transform: uppercase; opacity: 0.8; }
+        .date-display { font-size: 13px; color: var(--text-main); font-weight: 700; margin-bottom: 20px; text-transform: uppercase; }
+        #cam-box { width: 100%; height: 240px; background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 18px; position: relative; }
+        video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: none; }
+        .cam-placeholder { position: absolute; top:0; left:0; width:100%; height:100%; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: 700; }
+        label { font-size: 11px; font-weight: 700; display: block; margin-bottom: 6px; opacity: 0.9; }
+        input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1.5px solid var(--border-color); background: var(--aksen-bg) !important; color: var(--aksen-text) !important; box-sizing: border-box; font-family: inherit; margin-bottom: 15px; font-size: 14px; outline: none; font-weight: 700; }
+        .btn-cam { background: var(--aksen-bg); color: var(--aksen-text); border:none; padding: 12px; border-radius: 11px; cursor:pointer; width: 100%; font-weight: 700; margin-bottom: 18px; font-size: 11px; text-transform: uppercase; }
+        .btn-action { border: none; border-radius: 12px; cursor: pointer; font-weight: 700; width: 100%; font-size: 12px; text-transform: uppercase; background: var(--aksen-bg) !important; color: var(--aksen-text) !important; height: 50px; transition: 0.2s; }
+        #list { flex-grow: 1; overflow-y: auto; margin-top: 10px; margin-bottom: 10px; padding-right: 5px; }
+        .bottom-controls { margin-top: auto; display: flex; gap: 10px; }
+        .credit-text { text-align: center; font-size: 15px; font-weight: 800; opacity: 0.4; letter-spacing: 1.5px; margin-bottom: 20px; margin-top: 7px; text-transform: uppercase; color: var(--text-main); }
+        .item { background: var(--list-item-bg) !important; color: var(--list-item-text) !important; padding: 15px; margin-bottom: 12px; border-radius: 16px; display: flex; align-items: center; gap: 18px; border: 1px solid var(--border-color); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .foto-container { width: 80px; height: 80px; border-radius: 12px; overflow: hidden; background: var(--bingkai-foto) !important; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+        .foto-hasil { width: 100%; height: 100%; object-fit: cover; }
+        .no-photo-txt { font-size: 14px; font-weight: 700; text-align: center; color: var(--bingkai-text) !important; }
+        .info { flex-grow: 1; font-size: 10px; text-transform: uppercase; line-height: 1.4; color: var(--list-item-text) !important; }
+        .info b.student-name { font-size: 18px; font-weight: 700; display: block; margin-bottom: 6px; border-bottom: 2px solid var(--line-under-name); padding-bottom: 4px; }
+        .info div { display: flex; gap: 5px; font-weight: 700; }
+        .info span.label { opacity: 0.7; min-width: 105px; display: inline-block; }
+        .badge { padding: 8px 15px; border-radius: 10px; color: #fff; font-size: 11px; font-weight: 700; min-width: 70px; text-align: center; box-shadow: 0 3px 8px rgba(0,0,0,0.2); flex-shrink: 0; }
+    </style>
+</head>
+<body data-theme="light">
+
+    <div class="main-card">
+        <button class="theme-toggle" onclick="toggleTheme()" id="tombolTema">🌙 DARK MODE</button>
+        
+        <div class="left-panel">
+            <h1 class="school-name">SMKN 2 KLATEN</h1>
+            <h2 class="header-title">ABSENSI SISWA</h2>
+            <div class="date-display" id="tglDisplay"></div>
+            
+            <div id="cam-box"><div id="p-holder" class="cam-placeholder">KAMERA NON-AKTIF</div><video id="video" autoplay muted playsinline></video></div>
+            <canvas id="canvas" style="display:none;"></canvas>
+            <button id="camBtn" class="btn-cam" onclick="toggleCam()">AKTIFKAN KAMERA</button>
+            
+            <label>NAMA LENGKAP</label>
+            <input type="text" id="inputNama" placeholder="INPUT NAMA SISWA..." style="text-transform: uppercase;">
+            
+            <div style="display: flex; gap: 10px;">
+                <div style="flex: 1;"><label>NOMOR ABSENSI</label><input type="text" id="inputNomor" placeholder="01"></div>
+                <div style="flex: 1;"><label>STATUS</label>
+                    <select id="inputStatus" required>
+                        <option value="" selected disabled>- Pilih Status -</option>
+                        <option value="HADIR">HADIR</option>
+                        <option value="IZIN">IZIN</option>
+                        <option value="SAKIT">SAKIT</option>
+                        <option value="ALFA">ALFA</option>
+                    </select>
+                </div>
+            </div>
+            <div class="credit-text">CREATED BY SMKN 2 KLATEN</div>
+            <div style="margin-top: auto;"><button class="btn-action" onclick="simpanData()">SIMPAN DATA ABSENSI</button></div>
+        </div>
+
+        <div class="right-panel">
+            <h3 class="header-title" style="font-size: 16px; margin-top: 0;">DAFTAR HADIR</h3>
+            <div id="list"></div>
+            <div class="bottom-controls">
+                <button class="btn-action" onclick="bukaLaporan()">LAPORAN PDF</button>
+                <button class="btn-action" onclick="resetData()">RESET DATA</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    let daftarAbsensi = JSON.parse(localStorage.getItem('database_absensi_siswa')) || [];
+    let video = document.getElementById('video'), canvas = document.getElementById('canvas'), aliranKamera = null;
+    const WARNA_STATUS = { 'HADIR': '#10ac84', 'IZIN': '#f1c40f', 'SAKIT': '#e67e22', 'ALFA': '#ee5253' };
+
+    function getZonaWaktu() {
+        const stringWaktu = new Date().toLocaleTimeString('id-ID', { timeZoneName: 'short' });
+        if (stringWaktu.includes('WIB')) return 'WIB';
+        if (stringWaktu.includes('WITA')) return 'WITA';
+        if (stringWaktu.includes('WIT')) return 'WIT';
+        return 'WIB';
+    }
+
+    function toggleTheme() {
+        let temaSekarang = document.body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        document.body.setAttribute('data-theme', temaSekarang);
+        document.getElementById('tombolTema').innerHTML = temaSekarang === 'dark' ? '☀️ LIGHT MODE' : '🌙 DARK MODE';
+        localStorage.setItem('pilihan_tema', temaSekarang);
+    }
+
+    async function toggleCam() {
+        let btn = document.getElementById('camBtn'), holder = document.getElementById('p-holder');
+        if (!aliranKamera) {
+            try {
+                aliranKamera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+                video.srcObject = aliranKamera; video.style.display = 'block'; holder.style.display = 'none';
+                btn.innerText = "MATIKAN KAMERA";
+            } catch (err) { alert("Izinkan akses kamera dulu ya!"); }
+        } else {
+            aliranKamera.getTracks().forEach(track => track.stop()); aliranKamera = null;
+            video.style.display = 'none'; holder.style.display = 'flex';
+            btn.innerText = "AKTIFKAN KAMERA";
+        }
+    }
+
+    function simpanData() {
+        let nama = document.getElementById('inputNama').value;
+        let nomor = document.getElementById('inputNomor').value;
+        let status = document.getElementById('inputStatus').value;
+        
+        if(!nama || !nomor || !status) return alert("Lengkapi data siswanya dulu!");
+        
+        canvas.width = 400; canvas.height = 300;
+        let context = canvas.getContext('2d');
+        if (aliranKamera) { 
+            context.translate(canvas.width, 0); 
+            context.scale(-1, 1); 
+            context.drawImage(video, 0, 0, canvas.width, canvas.height); 
+        }
+        
+        const sekarang = new Date();
+        const jamSekarang = sekarang.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(/\./g, ':');
+        const tanggalSekarang = sekarang.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }).toUpperCase();
+        const zonaHadir = getZonaWaktu();
+        
+        daftarAbsensi.push({ 
+            namaSiswa: nama.toUpperCase(), 
+            nomorAbsen: nomor.padStart(2, '0'), 
+            statusHadir: status, 
+            waktu: jamSekarang, 
+            tanggal: tanggalSekarang, 
+            zona: zonaHadir,
+            fotoData: aliranKamera ? canvas.toDataURL('image/jpeg', 0.8) : null 
+        });
+        
+        localStorage.setItem('database_absensi_siswa', JSON.stringify(daftarAbsensi));
+        renderList();
+        
+        document.getElementById('inputNama').value = ''; 
+        document.getElementById('inputNomor').value = '';
+        document.getElementById('inputStatus').selectedIndex = 0;
+    }
+
+    function renderList() {
+        let areaList = document.getElementById('list'); 
+        areaList.innerHTML = '';
+        
+        // FUNGSI SORT: Mengurutkan daftarAbsensi berdasarkan namaSiswa (A-Z)
+        let sortedList = [...daftarAbsensi].sort((a, b) => {
+            return a.namaSiswa.localeCompare(b.namaSiswa);
+        });
+
+        sortedList.forEach(data => {
+            let tampilanFoto = data.fotoData ? `<img src="${data.fotoData}" class="foto-hasil">` : `<div class="no-photo-txt">TANPA<br>FOTO</div>`;
+            areaList.innerHTML += `
+                <div class="item">
+                    <div class="foto-container">${tampilanFoto}</div>
+                    <div class="info">
+                        <b class="student-name">${data.namaSiswa}</b>
+                        <div><span class="label">NOMOR ABSENSI</span>: ${data.nomorAbsen}</div>
+                        <div><span class="label">TANGGAL ABSENSI</span>: ${data.tanggal}</div>
+                        <div><span class="label">WAKTU ABSENSI</span>: ${data.waktu} ${data.zona || 'WIB'}</div>
+                    </div>
+                    <div class="badge" style="background:${WARNA_STATUS[data.statusHadir]}">${data.statusHadir}</div>
+                </div>`;
+        });
+    }
+
+    function bukaLaporan() {
+        if(daftarAbsensi.length === 0) return alert("Belum ada data untuk dibuatkan laporan!");
+        
+        // Laporan juga kita urutkan sesuai abjad
+        let sortedForReport = [...daftarAbsensi].sort((a, b) => a.namaSiswa.localeCompare(b.namaSiswa));
+
+        let isiLaporan = sortedForReport.map(data => `
+            <div class="report-item">
+                <div class="report-foto-box">${data.fotoData ? `<img src="${data.fotoData}">` : `<div class="report-no-photo">TANPA FOTO</div>`}</div>
+                <div class="report-info">
+                    <b class="report-name">${data.namaSiswa}</b>
+                    <div class="report-meta">
+                        <div class="meta-row"><span class="lbl">NOMOR ABSENSI :</span> <span class="val">${data.nomorAbsen}</span></div>
+                        <div class="meta-row"><span class="lbl">TANGGAL ABSENSI :</span> <span class="val">${data.tanggal}</span></div>
+                        <div class="meta-row"><span class="lbl">WAKTU ABSENSI :</span> <span class="val">${data.waktu} ${data.zona || 'WIB'}</span></div>
+                    </div>
+                </div>
+                <div class="report-badge" style="background:${WARNA_STATUS[data.statusHadir]}">${data.statusHadir}</div>
+            </div>`).join('');
+
+        const kontenLaporan = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>LAPORAN ABSENSI - SMKN 2 KLATEN</title>
+                <style>
+                    @import url('https://fonts.googleapis.com/css2?family=Product+Sans:wght@400;700&display=swap');
+                    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box; }
+                    body { font-family: 'Product Sans', sans-serif; background: #f1f3f6; padding: 40px 20px; margin: 0; color: #000; }
+                    .container { max-width: 900px; margin: auto; }
+                    .header { margin-bottom: 35px; border-left: 8px solid #2d3436; padding-left: 20px; }
+                    h1 { margin: 0; font-size: 36px; font-weight: 700; color: #2d3436; }
+                    h2 { margin: 0; font-size: 18px; color: #636e72; text-transform: uppercase; font-weight: 700; }
+                    .report-item { background: #2d3436; color: white; border-radius: 20px; padding: 20px; margin-bottom: 18px; display: flex; align-items: center; gap: 25px; box-shadow: 0 6px 20px rgba(0,0,0,0.15); page-break-inside: avoid; }
+                    .report-foto-box { width: 110px; height: 110px; background: white; border-radius: 15px; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+                    .report-foto-box img { width: 100%; height: 100%; object-fit: cover; }
+                    .report-no-photo { color: black; font-size: 18px; font-weight: 700; text-align: center; }
+                    .report-info { flex: 1; }
+                    .report-name { font-size: 24px; font-weight: 700; display: block; margin-bottom: 10px; border-bottom: 2px solid rgba(255,255,255,0.2); padding-bottom: 5px; text-transform: uppercase; }
+                    .report-meta { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700; }
+                    .lbl { opacity: 0.6; width: 120px; display: inline-block; }
+                    .report-badge { padding: 12px 25px; border-radius: 12px; font-weight: 700; min-width: 100px; text-align: center; text-transform: uppercase; }
+                    .btn-print { position: fixed; bottom: 30px; right: 30px; background: #2d3436; color: white; border: none; padding: 15px 35px; border-radius: 50px; cursor: pointer; font-weight: 700; font-family: inherit; }
+                    @media print { .btn-print { display: none; } }
+                </style>
+            </head>
+            <body>
+                <div class="container">
+                    <div class="header"><h1>SMKN 2 KLATEN</h1><h2>LAPORAN ABSENSI SISWA</h2></div>
+                    ${isiLaporan}
+                    <div style="font-size: 17px; text-align: center; margin-top: 40px; font-weight: 700; opacity: 0.4;">CREATED BY SMKN 2 KLATEN</div>
+                </div>
+                <button class="btn-print" onclick="window.print()">SIMPAN SEBAGAI PDF</button>
+            </body>
+            </html>`;
+        const blob = new Blob([kontenLaporan], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank');
+    }
+
+    function resetData() { 
+        if(confirm("Yakin mau hapus semua data absensi? Awas kagak bisa balik ntar wkwkwkwk")) { 
+            daftarAbsensi = []; 
+            localStorage.removeItem('database_absensi_siswa'); 
+            renderList(); 
+        } 
+    }
+    
+    window.onload = () => { 
+        document.body.setAttribute('data-theme', localStorage.getItem('pilihan_tema') || 'light');
+        renderList(); 
+        document.getElementById('tglDisplay').innerText = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }).toUpperCase(); 
+    };
+</script>
+</body>
+</html>
